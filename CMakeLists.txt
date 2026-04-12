@@ -13,6 +13,5 @@ set(SOURCES
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
-add_executable(carlier2 carlier2.cpp)
 
-install(TARGETS ${PROJECT_NAME} carlier2 DESTINATION bin)
+install(TARGETS ${PROJECT_NAME} DESTINATION bin)

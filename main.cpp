@@ -155,12 +155,12 @@ inline int rebalance_task_by_R(std::vector<rpq_c>& tasks, std::vector<int>& id_t
 
 int rpq_carlier_calls = 0;
 const int CARLIER_MAX_DEPTH = 500;
-const int CARLIER_TIME_LIMIT_SEC = 3;
+const double CARLIER_TIME_LIMIT_MS = 500;
 std::chrono::steady_clock::time_point carlier_start_time;
 
 bool carlier_time_exceeded() {
     auto now = std::chrono::steady_clock::now();
-    return std::chrono::duration_cast<std::chrono::seconds>(now - carlier_start_time).count() > CARLIER_TIME_LIMIT_SEC;
+    return std::chrono::duration_cast<std::chrono::milliseconds>(now - carlier_start_time).count() > CARLIER_TIME_LIMIT_MS;
 }
 
 struct carlier_task {

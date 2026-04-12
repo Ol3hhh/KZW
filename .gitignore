@@ -1,0 +1,51 @@
+# --- Kompilacja i pliki binarne ---
+*.out
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+
+# --- Katalogi budowania (Build) ---
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# --- CMake ---
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+_deps/
+
+# --- Visual Studio ---
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.db
+*.opendb
+
+# --- CLion / JetBrains ---
+.idea/
+cmake-build-*/
+
+# --- VS Code ---
+.vscode/
+# Odkomentuj poniższe, jeśli nie chcesz dzielić się konfiguracją launch/tasks:
+# .vscode/launch.json
+# .vscode/tasks.json
+
+# --- Logi i pliki tymczasowe ---
+*.log
+*.tmp
+*.bak
