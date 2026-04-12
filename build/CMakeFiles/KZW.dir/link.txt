@@ -1,0 +1,1 @@
+/usr/bin/g++ -g CMakeFiles/KZW.dir/main.cpp.o -o KZW 

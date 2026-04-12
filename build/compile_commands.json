@@ -1,0 +1,14 @@
+[
+{
+  "directory": "/home/oleh-ubuntu-laptop/PWR/KZW/build",
+  "command": "/usr/bin/g++  -I/home/oleh-ubuntu-laptop/PWR/KZW -g -std=c++23 -o CMakeFiles/KZW.dir/main.cpp.o -c /home/oleh-ubuntu-laptop/PWR/KZW/main.cpp",
+  "file": "/home/oleh-ubuntu-laptop/PWR/KZW/main.cpp",
+  "output": "CMakeFiles/KZW.dir/main.cpp.o"
+},
+{
+  "directory": "/home/oleh-ubuntu-laptop/PWR/KZW/build",
+  "command": "/usr/bin/g++  -I/home/oleh-ubuntu-laptop/PWR/KZW -g -std=c++23 -o CMakeFiles/carlier2.dir/carlier2.cpp.o -c /home/oleh-ubuntu-laptop/PWR/KZW/carlier2.cpp",
+  "file": "/home/oleh-ubuntu-laptop/PWR/KZW/carlier2.cpp",
+  "output": "CMakeFiles/carlier2.dir/carlier2.cpp.o"
+}
+]
