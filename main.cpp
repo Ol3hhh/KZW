@@ -4,19 +4,17 @@
 #include <climits>
 #include <string>
 #include <chrono>
+#include <queue>
 
 #include "read.hpp"
 #include "types.hpp"
 
-// --- ŁADOWANIE DANYCH ---
 template <typename T>
 void load(std::vector<std::vector<T>>& data) {
     for (int i = 1; i < 5; i++) {
         data.push_back(read("../data/data" + std::to_string(i) + ".txt"));
     }
 }
-
-// --- ALGORYTMY HEURYSTYCZNE ---
 
 int rpq_123(const std::vector<rpq>& data_vec) {
     int t = 0;
@@ -84,78 +82,51 @@ int rpq_sortRQ(const std::vector<rpq>& data_vec) {
     return Cmax;
 }
 
-int rpq_schrage(const std::vector<rpq>& data_vec) {
-    auto data_vec_sorted = data_vec;
-    std::sort(data_vec_sorted.begin(), data_vec_sorted.end(), [](const rpq& a, const rpq& b) {
-        return a.R < b.R;
+int rpq_schrage(const std::vector<rpq>& jobs) {
+    int n = jobs.size();
+    std::vector<int> N(n);
+    for (int i = 0; i < n; ++i) N[i] = i;
+
+    std::sort(N.begin(), N.end(), [&](int a, int b) {
+        if (jobs[a].R != jobs[b].R) return jobs[a].R < jobs[b].R;
+        return a < b;
     });
-    
-    int n = data_vec_sorted.size();
-    std::vector<int> ready;
-    ready.reserve(n);
-    
+
     auto cmp = [&](int a, int b) {
-        if (data_vec_sorted[a].Q != data_vec_sorted[b].Q) 
-            return data_vec_sorted[a].Q < data_vec_sorted[b].Q;
-        return data_vec_sorted[a].R < data_vec_sorted[b].R;
+        if (jobs[a].Q != jobs[b].Q) return jobs[a].Q < jobs[b].Q;
+        return a > b; 
     };
-    
+    std::priority_queue<int, std::vector<int>, decltype(cmp)> ready(cmp);
+
     int t = 0;
-    int Cmax = 0;
+    int c_max = 0;
     int i = 0;
-    
+
     while (i < n || !ready.empty()) {
-        if (ready.empty() && i < n && t < data_vec_sorted[i].R) t = data_vec_sorted[i].R;
-        while (i < n && data_vec_sorted[i].R <= t) {
-            ready.push_back(i);
-            std::push_heap(ready.begin(), ready.end(), cmp);
+        if (ready.empty() && i < n && t < jobs[N[i]].R) {
+            t = jobs[N[i]].R;
+        }
+        
+        while (i < n && jobs[N[i]].R <= t) {
+            ready.push(N[i]);
             i++;
         }
+        
         if (!ready.empty()) {
-            int idx = ready.front();
-            std::pop_heap(ready.begin(), ready.end(), cmp);
-            ready.pop_back();
-            t += data_vec_sorted[idx].P;
-            Cmax = std::max(Cmax, t + data_vec_sorted[idx].Q);
+            int j = ready.top();
+            ready.pop();
+            
+            t += jobs[j].P;
+            c_max = std::max(c_max, t + jobs[j].Q);
         }
     }
-    return Cmax;
+
+    return c_max;
 }
 
-// --- WEWNĘTRZNE STRUKTURY DLA STAREGO CARLIERA (NIEUŻYWANE) ---
-
-struct rpq_c {
-    int R, P, Q, id;
-};
-
-struct SchrageResult {
-    int Cmax;
-    std::vector<int> schedule;
-    std::vector<int> C;
-};
-
-inline void update_id_index(std::vector<rpq_c>& tasks, std::vector<int>& id_to_index, int idx1, int idx2) {
-    std::swap(tasks[idx1], tasks[idx2]);
-    id_to_index[tasks[idx1].id] = idx1;
-    id_to_index[tasks[idx2].id] = idx2;
-}
-
-inline int rebalance_task_by_R(std::vector<rpq_c>& tasks, std::vector<int>& id_to_index, int idx) {
-    int n = tasks.size();
-    while (idx + 1 < n && tasks[idx].R > tasks[idx + 1].R) {
-        update_id_index(tasks, id_to_index, idx, idx + 1);
-        idx++;
-    }
-    while (idx > 0 && tasks[idx - 1].R > tasks[idx].R) {
-        update_id_index(tasks, id_to_index, idx - 1, idx);
-        idx--;
-    }
-    return idx;
-}
-
-int rpq_carlier_calls = 0;
 const int CARLIER_MAX_DEPTH = 500;
 const double CARLIER_TIME_LIMIT_MS = 500;
+int rpq_carlier_calls = 0;
 std::chrono::steady_clock::time_point carlier_start_time;
 
 bool carlier_time_exceeded() {
@@ -169,7 +140,8 @@ struct carlier_task {
 
 int carlier_schrage_pmtn(const std::vector<carlier_task>& tasks) {
     int n = tasks.size();
-    int t = 0, Cmax = 0;
+    int t = 0;
+    int Cmax = 0;
     std::vector<carlier_task> ready;
     std::vector<carlier_task> N = tasks;
 
@@ -194,8 +166,7 @@ int carlier_schrage_pmtn(const std::vector<carlier_task>& tasks) {
         }
 
         if(ready.empty()) {
-            if(i < n)
-                t = N[i].r;
+            if(i < n) t = N[i].r;
         } else {
             auto it = std::max_element(ready.begin(), ready.end(),
                                   [](const carlier_task& a, const carlier_task& b){ return a.q < b.q; });
@@ -233,8 +204,7 @@ CarlierSchedule carlier_schrage(const std::vector<carlier_task>& tasks) {
         }
 
         if(ready.empty()) {
-            if(i < (int)N.size())
-                t = N[i].r;
+            if(i < (int)N.size()) t = N[i].r;
         } else {
             auto it = std::max_element(ready.begin(), ready.end(),
                                   [](const carlier_task& a, const carlier_task& b){ return a.q < b.q; });
@@ -271,7 +241,6 @@ void carlier_recursive(std::vector<carlier_task>& tasks, int& UB, int depth = 0)
 
     if(result.Cmax < UB) UB = result.Cmax;
 
-    // Find B
     int B = -1;
     for(int i = 0; i < (int)result.order.size(); i++){
         if(result.completion[i] + result.order[i].q == result.Cmax){
@@ -281,9 +250,7 @@ void carlier_recursive(std::vector<carlier_task>& tasks, int& UB, int depth = 0)
     }
 
     int A = B;
-    while(A > 0 &&
-          result.completion[A] - result.order[A].p ==
-          result.completion[A-1]){
+    while(A > 0 && result.completion[A] - result.order[A].p == result.completion[A-1]){
         A--;
     }
 
@@ -297,8 +264,9 @@ void carlier_recursive(std::vector<carlier_task>& tasks, int& UB, int depth = 0)
 
     if(C == -1) return;
 
-    // Calculate K
-    int rK = INT_MAX, pK = 0, qK = INT_MAX;
+    int rK = INT_MAX;
+    int pK = 0;
+    int qK = INT_MAX;
     for(int i = C+1; i <= B; i++){
         rK = std::min(rK, result.order[i].r);
         pK += result.order[i].p;
@@ -311,13 +279,11 @@ void carlier_recursive(std::vector<carlier_task>& tasks, int& UB, int depth = 0)
     int r_old = tasks[idx].r;
     int q_old = tasks[idx].q;
 
-    // Branch 1
     tasks[idx].r = std::max(tasks[idx].r, rK + pK);
     int LB = carlier_schrage_pmtn(tasks);
     if(LB < UB) carlier_recursive(tasks, UB, depth + 1);
     tasks[idx].r = r_old;
 
-    // Branch 2
     tasks[idx].q = std::max(tasks[idx].q, qK + pK);
     LB = carlier_schrage_pmtn(tasks);
     if(LB < UB) carlier_recursive(tasks, UB, depth + 1);
@@ -342,15 +308,10 @@ int rpq_carlier(const std::vector<rpq>& data_vec) {
     return UB;
 }
 
-// --- CARLIER IMPLEMENTATION ---
-
-// --- FUNKCJA GŁÓWNA ---
-
 int main() {
     std::vector<std::vector<rpq>> data;
     load(data);
     
-    // Zmienne do przechowywania łącznej sumy dla poszczególnych algorytmów
     int sum_C_123 = 0;
     int sum_sortR = 0;
     int sum_sortRQ = 0;
@@ -360,14 +321,12 @@ int main() {
     int data_nr = 1;
 
     for(const auto &data_vec : data) {
-        // Obliczanie wyników dla konkretnego pliku (instancji)
         int cur_123 = rpq_123(data_vec);
         int cur_sortR = rpq_sortR(data_vec);
         int cur_sortRQ = rpq_sortRQ(data_vec);
         int cur_schrage = rpq_schrage(data_vec);
         int cur_carlier = rpq_carlier(data_vec);
 
-        // Wypisywanie wyników dla danego pliku
         std::cout << "--- File " << data_nr++ << " ---\n";
         std::cout << "Kolejnosc 123 : " << cur_123 << "\n";
         std::cout << "Sort R        : " << cur_sortR << "\n";
@@ -375,7 +334,6 @@ int main() {
         std::cout << "Schrage       : " << cur_schrage << "\n";
         std::cout << "Carlier       : " << cur_carlier << "\n\n";
 
-        // Dodawanie wyników do głównej sumy
         sum_C_123 += cur_123;
         sum_sortR += cur_sortR;
         sum_sortRQ += cur_sortRQ;
@@ -383,7 +341,6 @@ int main() {
         sum_carlier += cur_carlier;
     }
     
-    // Wypisanie łącznego podsumowania ze wszystkich plików
     std::cout << "=== SUMA ZE WSZYSTKICH PLIKOW ===\n";
     std::cout << "Kolejnosc 123 : " << sum_C_123 << "\n";
     std::cout << "Sort R        : " << sum_sortR << "\n";
