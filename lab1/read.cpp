@@ -1,10 +1,7 @@
-#pragma once
-#include <sstream> 
-#include <iostream>
-#include <vector>
+#include "read.hpp"
 #include <fstream>
-#include "types.hpp"
-
+#include <sstream>
+#include <iostream>
 
 std::vector<rpq> read(const std::string &file) {
     std::ifstream data(file);
@@ -32,7 +29,6 @@ std::vector<rpq> read(const std::string &file) {
             rpq_vec.push_back(item);
         }
     }
-
     
     return rpq_vec;
 }

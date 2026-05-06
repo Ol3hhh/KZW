@@ -10,6 +10,10 @@ include_directories(${PROJECT_SOURCE_DIR})
 
 set(SOURCES
     main.cpp
+    read.cpp
+    heuristics.cpp
+    schrage.cpp
+    carlier.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
